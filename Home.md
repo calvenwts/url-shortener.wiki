@@ -1,5 +1,7 @@
 # URL Shortening Approach
 
+![image](https://github.com/user-attachments/assets/ce501532-f66b-4722-af87-3c8a6af24f9e)
+
 ## Proposed Solution
 
 The URL shortening application developed uses a base62 encoding of the ID of the URL stored in the database. This approach is simple yet effective. 
@@ -16,37 +18,7 @@ While this approach is efficient and straightforward, it does have a few limitat
 
 2. *Privacy*: The base62 encoding of an auto-incrementing ID can be easily decoded. This means that anyone can iterate through all the short URLs to find all the long URLs stored in the database.
 
-3. *Collision*: While unlikely, there is a small chance that two long URLs could be assigned the same ID, resulting in a collision.
+3. *Collision*: There is possibility this might happen when this service is scaled out two long URLs could be assigned the same ID due to a race condition, resulting in a collision.
 
 ## Workarounds
 
-1. *Scalability*: To handle scalability, you could consider using a different encoding method that allows for more unique URLs, such as base64. Alternatively, you could use a hash function to generate unique IDs, although this could increase the likelihood of collisions.
-
-2. *Privacy*: To improve privacy, you could add a random element to the ID before encoding it. This would make it much harder for someone to decode the short URLs and find the long URLs.
-
-3. *Collision*: To prevent collisions, you could add a check when generating the ID to ensure that it is unique. If a collision is detected, you could generate a new ID and try again.
-
-
-
-# Ideal URL Shortening Approach
-
-## Proposed Solution
-
-In the ideal scenario, the URL shortening application would still use a unique identifier for each stored URL. However, instead of an auto-incrementing integer, a more complex and unique identifier would be used, such as a UUID (Universally Unique Identifier) or a sufficiently large random number. This identifier would then be encoded using a base62 or base64 system to generate a unique short URL.
-
-## Advantages
-
-1. *Scalability*: Using a UUID or large random number as the identifier would allow for a significantly larger number of unique URLs compared to an auto-incrementing integer. This would make the system more scalable.
-
-2. *Privacy*: Since the identifiers are not sequential, it would be much harder for someone to decode the short URLs and find the long URLs. This would improve the privacy of the system.
-
-3. *Collision*: The chance of two long URLs being assigned the same identifier would be extremely low, virtually eliminating the possibility of a collision.
-
-## Implementation
-
-1. When a long URL is submitted, generate a unique identifier (UUID or large random number) for it.
-2. Store the long URL and its identifier in the database.
-3. Encode the identifier using a base62 or base64 system to generate a unique short URL.
-4. When a short URL is accessed, decode the identifier, look up the long URL in the database, and redirect the user to the long URL.
-
-This approach would address the limitations of the current system and provide a more robust and scalable solution for URL shortening.
