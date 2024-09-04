@@ -33,7 +33,7 @@ In the end, **Sequential IDs (Base62 Encoded)** were chosen because of their sim
 
 
 
-**Back of the envelop estimation into Sequential IDs (Base62 Encoded)**
+### Back of the envelope estimation for Sequential IDs (Base62 Encoded)
 In a Base62 system, we have 62 possible characters (26 lowercase letters, 26 uppercase letters, and 10 digits). If we're using an 8-character string for our IDs, the total number of unique IDs we can generate is calculated as follows:
 
 - **Total unique IDs** = 62^8 = 218,340,105,584,896
@@ -45,3 +45,12 @@ If we create 1000 new records per second, the time it would take to exhaust all 
   = 218,340,105,584,896 / (1000 * 31,536,000) 
   = approximately 6,912 years
 
+### Strategies for Scaling
+
+- **Caching**: Implement a caching layer to store the most frequently accessed URLs. This can significantly reduce the load on your database and improve response times.
+- **Load Balancing**: Use a load balancer to distribute network traffic across multiple servers. This ensures no single server bears too much demand.
+
+### Things to Watch Out For
+
+- **ID Generation**: If you're using sequential IDs, make sure the ID generation is thread-safe and can handle multiple servers. You don't want two servers to generate the same ID.
+- **Cache Invalidation**: If you're using a cache, you need to ensure that the cache is always up-to-date. If the data changes in the database, you need to invalidate the cache.
