@@ -5,25 +5,29 @@
 | *Sequential IDs (Base62 Encoded)* | - Simple and easy to implement.<br/>- Efficient for database indexing and querying. | - Sequential IDs can reveal information about the number of records in your database.<br/>- They are predictable, which might be a security concern. |
 | *UUIDs (Universally Unique Identifier)* | - UUIDs are unique across all time and space, reducing the chance of collision.<br/>- They don't reveal the sequence of the record creation. | - UUIDs, typically 32 characters long, are truncated to 15 characters in this project, which could potentially increase the risk of collisions.<br/>- They are not as efficient to index and query in a database compared to incremental integers. |
 
-## Proposed Solution
+## Sequential IDs (Base62 Encoded) vs UUIDs
 
-![image](https://github.com/user-attachments/assets/ce501532-f66b-4722-af87-3c8a6af24f9e)
+### Sequential IDs (Base62 Encoded)
 
-The URL shortening application developed uses a base62 encoding of the ID of the URL stored in the database. This approach is simple yet effective. 
+**Pros**
+- **Simplicity**: This approach is straightforward to implement. You just need to increment the ID for each new record.
+- **Efficiency**: Sequential IDs are efficient for database indexing and querying because databases are optimized for handling ordered data.
 
-When a long URL is submitted to be shortened, the application stores the URL in the database and assigns it a unique ID (typically an auto-incrementing integer). This ID is then base62 encoded to create a unique short URL. Base62 encoding (using characters a-z, A-Z, 0-9) allows for a significant number of unique URLs to be generated.
+**Limitations & Workarounds**
+- **Information Disclosure**: Sequential IDs can reveal information about the number of records in your database. This might be a concern if you want to keep this information private.
+- **Predictability**: Since the IDs are sequential, they are predictable. This might be a security concern if an attacker can guess the ID of a record and access it without authorization. A possible workaround is to add a random element or a hash to the ID to make it less predictable.
 
-When a short URL is accessed, the application decodes the base62 string back to the original ID, looks up the URL associated with that ID in the database, and redirects the user to the long URL.
+### UUIDs (Universally Unique Identifier)
 
-## Limitations
+**Pros**
+- **Uniqueness**: UUIDs are unique across all time and space, which reduces the chance of collision. This means that you can generate a UUID knowing that it doesn't clash with any other UUID.
+- **Sequence Concealment**: They don't reveal the sequence of the record creation, which can be a privacy advantage.
 
-While this approach is efficient and straightforward, it does have a few limitations:
+**Limitations & Workarounds**
+- **Length**: UUIDs are typically 32 characters long. In this project, they are truncated to 15 characters, which could potentially increase the risk of collisions. A possible workaround is to use a larger character set for encoding the UUIDs.
+- **Efficiency**: UUIDs are not as efficient to index and query in a database compared to incremental integers. This is because databases are optimized for ordered data, and UUIDs are random.
 
-1. *Scalability*: As the number of URLs increases, the length of the short URL will also increase. Although base62 encoding allows for a large number of unique URLs, it may not be sufficient for extremely large-scale applications.
+### Summary
 
-2. *Privacy*: The base62 encoding of an auto-incrementing ID can be easily decoded. This means that anyone can iterate through all the short URLs to find all the long URLs stored in the database.
-
-3. *Collision*: There is possibility this might happen when this service is scaled out two long URLs could be assigned the same ID due to a race condition, resulting in a collision.
-
-## Workarounds
+In the end, **Sequential IDs (Base62 Encoded)** were chosen because of their simplicity and efficiency. While they do have some limitations, these can be mitigated with appropriate workarounds. The efficiency of Sequential IDs in database operations is a significant advantage, especially in large-scale applications where performance is a critical factor.
 
