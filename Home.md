@@ -27,7 +27,21 @@
 - **Length**: UUIDs are typically 32 characters long. In this project, they are truncated to 15 characters, which could potentially increase the risk of collisions. A possible workaround is to use a larger character set for encoding the UUIDs.
 - **Efficiency**: UUIDs are not as efficient to index and query in a database compared to incremental integers. This is because databases are optimized for ordered data, and UUIDs are random.
 
-### Summary
+### Proposed Solution
 
 In the end, **Sequential IDs (Base62 Encoded)** were chosen because of their simplicity and efficiency. While they do have some limitations, these can be mitigated with appropriate workarounds. The efficiency of Sequential IDs in database operations is a significant advantage, especially in large-scale applications where performance is a critical factor.
+
+
+
+**Back of the envelop estimation into Sequential IDs (Base62 Encoded)**
+In a Base62 system, we have 62 possible characters (26 lowercase letters, 26 uppercase letters, and 10 digits). If we're using an 8-character string for our IDs, the total number of unique IDs we can generate is calculated as follows:
+
+- **Total unique IDs** = 62^8 = 218,340,105,584,896
+
+If we create 1000 new records per second, the time it would take to exhaust all possible IDs is calculated as follows:
+
+- **Total seconds per year** = 60 seconds/minute * 60 minutes/hour * 24 hours/day * 365 days/year = 31,536,000 seconds/year
+- **Years to exhaust all IDs** = Total unique IDs / (New records per second * Total seconds per year) 
+  = 218,340,105,584,896 / (1000 * 31,536,000) 
+  = approximately 6,912 years
 
