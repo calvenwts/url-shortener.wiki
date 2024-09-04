@@ -2,8 +2,8 @@
 
 | Identifier Type | Pros | Limitations and Workarounds |
 |---|---|---|
-| *Sequential IDs (Base62 Encoded)* | - Simple and easy to implement.<br/>- Efficient for database indexing and querying. | *Limitations:<br/>- Sequential IDs can reveal information about the number of records in your database.<br/>- They are predictable, which might be a security concern.<br/>Workaround:*<br/>- Continue using Base62 encoding to obfuscate the IDs. |
-| *UUIDs (Universally Unique Identifier)* | - UUIDs are unique across all time and space, reducing the chance of collision.<br/>- They don't reveal the sequence of the record creation. | *Limitations:<br/>- They are longer (32 characters) and can make URLs look complex.<br/>- They are not as efficient to index and query in a database compared to incremental integers.<br/>Workaround:*<br/>- You can truncate the UUID to fit within 15 characters, but this increases the risk of collisions. |
+| *Sequential IDs (Base62 Encoded)* | - Simple and easy to implement.<br/>- Efficient for database indexing and querying. | *Limitations:<br/>- Sequential IDs can reveal information about the number of records in your database.<br/>- They are predictable, which might be a security concern. |
+| *UUIDs (Universally Unique Identifier)* | - UUIDs are unique across all time and space, reducing the chance of collision.<br/>- They don't reveal the sequence of the record creation. | *Limitations:<br/>- They are longer (32 characters) and can make URLs look complex. You can truncate the UUID to fit within 15 characters, but this increases the risk of collisions.<br/>- They are not as efficient to index and query in a database compared to incremental integers. |
 
 ## Proposed Solution
 
