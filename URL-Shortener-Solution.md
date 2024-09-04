@@ -10,8 +10,8 @@
 ### Sequential IDs (Base62 Encoded)
 
 **Pros**
-- **Simplicity**: This approach is straightforward to implement. You just need to increment the ID for each new record.
-- **Efficiency**: Sequential IDs are efficient for database indexing and querying because databases are optimized for handling ordered data.
+- This approach is straightforward to implement. You just need to increment the ID for each new record.
+- Sequential IDs are efficient for database indexing and querying because databases are optimized for handling ordered data.
 
 **Limitations & Workarounds**
 - Sequential IDs can reveal information about the number of records in your database. This might be a concern if you want to keep this information private.
