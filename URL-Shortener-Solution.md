@@ -29,7 +29,7 @@
 **Limitations & Workarounds**
 - UUIDs are typically 32 characters long. In this project, they are truncated to 8 characters, which could potentially increase the risk of collisions. A possible workaround is to check before use (refer Figure 1)- UUIDs are not as efficient to index and query in a database compared to incremental integers. This is because databases are optimized for ordered data, and UUIDs are random.
 
-### Proposed Solution
+## Proposed Solution
 ![image](https://github.com/user-attachments/assets/a14a19de-fba0-4bbc-b5bc-8c098d855e02)
 (Figure 2)
 
@@ -50,14 +50,11 @@ If we create 1000 new records per second, the time it would take to exhaust all 
 
 ### Strategies for Scaling
 
-![image](https://github.com/user-attachments/assets/5019addb-1a61-4154-854c-78a9385b64e8)
+![image](https://github.com/user-attachments/assets/f9a46c6e-a054-4b96-99a2-9c4acbe8c926)
 
 - **Caching**: Implement a caching layer to store the most frequently accessed URLs. This can significantly reduce the load on your database and improve response times.
 - **Load Balancing**: Use a load balancer to distribute network traffic across multiple servers. This ensures no single server bears too much demand.
+- **ID Generation**: When using sequential IDs in a distributed environment with multiple servers, it's important to ensure the ID generation system scales properly. One common approach is to use a [Ticket Server](https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/), which generates a unique primary keys for each server. The trade off for this would be that it is a Single point of failure. 
 
-### Things to Watch Out For
-
-- **ID Generation**: When using sequential IDs in a distributed environment with multiple servers, it's important to ensure the ID generation system scales properly. One common approach is to use a Ticket Server, which generates distributed unique primary keys. This server assigns ID ranges to different machines, maintaining the sequential order and avoiding ID collisions across the system.
-- However, relying on a single Ticket Server can introduce a single point of failure. If the Ticket Server becomes unavailable, new IDs cannot be generated, potentially causing system downtime. To mitigate this risk, you can deploy redundant Ticket Servers or use a leader-election system like Zookeeper. Zookeeper coordinates distributed processes, electing a leader and ensuring smooth failover, thus avoiding any one server being a bottleneck.
-
-- **Cache Invalidation**: If you're using a cache, you need to ensure that the cache is always up-to-date. If the data changes in the database, you need to invalidate the cache.
+- Although the ticket server could be distributed behind a load balancer but it adds a lot of operational overhead and architecture complexities. 
+- **Honest Caveat:** While Apache Zookeeper is often recommended for coordinating distributed systems and managing unique ID generation in such environments, it's beyond my current expertise therefore I didn't pursue this area. 
