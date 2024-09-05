@@ -50,6 +50,8 @@ If we create 1000 new records per second, the time it would take to exhaust all 
 
 ### Strategies for Scaling
 
+![image](https://github.com/user-attachments/assets/5019addb-1a61-4154-854c-78a9385b64e8)
+
 - **Caching**: Implement a caching layer to store the most frequently accessed URLs. This can significantly reduce the load on your database and improve response times.
 - **Load Balancing**: Use a load balancer to distribute network traffic across multiple servers. This ensures no single server bears too much demand.
 
