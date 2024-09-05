@@ -15,7 +15,7 @@
 
 **Limitations & Workarounds**
 - Sequential IDs can reveal information about the number of records in your database. This might be a concern if you want to keep this information private.
-- Since the IDs are sequential, they are predictable. This might be a security concern if an attacker can guess the ID of a records. A possible workaround is to add a random element such as an IV/salt or a hash to the ID to make it less predictable similar to [Twitter Snowflake](https://en.wikipedia.org/wiki/Snowflake_ID).
+- Since the IDs are sequential, they are predictable. This might be a security concern if an attacker can guess the ID of a records. A possible workaround is to add a random element such as an IV/salt or a hash to the ID to make it less predictable similar to [Twitter Snowflake](https://en.wikipedia.org/wiki/Snowflake_ID), however with the length of the generated ID its simpler to implement UUID approach.
 
 ### UUIDs (Universally Unique Identifier)
 
