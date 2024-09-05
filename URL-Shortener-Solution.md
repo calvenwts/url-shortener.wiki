@@ -55,5 +55,8 @@ If we create 1000 new records per second, the time it would take to exhaust all 
 
 ### Things to Watch Out For
 
-- **ID Generation**: If you're using sequential IDs, ensure that the ID generation process is thread-safe and can handle a distributed environment with multiple servers. One effective approach is to use a [Ticket Server](https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/), which generates distributed unique primary keys. This ensures that each server requests unique ranges of IDs, preventing collisions and maintaining the sequential order across the entire system.
+- **ID Generation**: When using sequential IDs in a distributed environment with multiple servers, it's important to ensure the ID generation system scales properly. One common approach is to use a Ticket Server, which generates distributed unique primary keys. This server assigns ID ranges to different machines, maintaining the sequential order and avoiding ID collisions across the system.
+
+However, relying on a single Ticket Server can introduce a single point of failure. If the Ticket Server becomes unavailable, new IDs cannot be generated, potentially causing system downtime. To mitigate this risk, you can deploy redundant Ticket Servers or use a leader-election system like Zookeeper. Zookeeper coordinates distributed processes, electing a leader and ensuring smooth failover, thus avoiding any one server being a bottleneck.
+
 - **Cache Invalidation**: If you're using a cache, you need to ensure that the cache is always up-to-date. If the data changes in the database, you need to invalidate the cache.
