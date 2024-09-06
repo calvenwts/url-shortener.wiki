@@ -3,7 +3,7 @@
 | Identifier Type | Pros | Limitations & Workarounds |
 |---|---|---|
 | *Sequential IDs (Base62 Encoded)* | - Simple and easy to implement.<br/>- Efficient for database indexing and querying. | - Sequential IDs can reveal information about the number of records in your database.<br/>- They are predictable, which might be a security concern. |
-| *UUIDs (Universally Unique Identifier)* | - UUIDs are unique across all time and space, reducing the chance of collision.<br/>- They don't reveal the sequence of the record creation. | - UUIDs, typically 32 characters long, are truncated to 8 characters in this project, which could potentially increase the risk of collisions.<br/>- They are not as efficient to index and query in a database compared to incremental integers. |
+| *UUIDs (Universally Unique Identifier)* | - UUIDs are unique across all time and space, reducing the chance of collision.<br/>- They don't reveal the sequence of the record creation. | - UUIDs, typically 32 characters long, are truncated to 7 characters in this project, which could potentially increase the risk of collisions.<br/>- They are not as efficient to index and query in a database compared to incremental integers. |
 
 ## Sequential IDs (Base62 Encoded) vs UUIDs
 
@@ -27,28 +27,15 @@
 (Figure 1)
 
 **Limitations & Workarounds**
-- UUIDs are typically 32 characters long. In this project, they are truncated to 8 characters, which could potentially increase the risk of collisions. A possible workaround is to check before use (refer Figure 1)- UUIDs are not as efficient to index and query in a database compared to incremental integers. This is because databases are optimized for ordered data, and UUIDs are random.
+- UUIDs are typically 32 characters long. In this project, they are truncated to 7 characters, which could potentially increase the risk of collisions. A possible workaround is to check before use (refer Figure 1)- UUIDs are not as efficient to index and query in a database compared to incremental integers. This is because databases are optimized for ordered data, and UUIDs are random.
 
 ## Proposed Solution
 ![image](https://github.com/user-attachments/assets/a14a19de-fba0-4bbc-b5bc-8c098d855e02)
 (Figure 2)
 
-In the end, **Sequential IDs (Base62 Encoded)** was chosen because of its simplicity and efficiency (Refer Figure 1). While they do have some limitations, these can be mitigated with appropriate workarounds. The efficiency of Sequential IDs in database operations is a significant advantage, especially in large-scale applications where performance is a critical factor.
+In conclusion, **Sequential IDs (Base62 Encoded)** was chosen because of its simplicity and efficiency (Refer Figure 2). Despite having some limitations, these can be mitigated with appropriate workarounds. This solution was specifically selected with the intention to smoothly transition to the final implementation discussed in `Scaling the Url Shortener` section using a ticket/counter system.
 
-
-### Back of the envelope estimation for Sequential IDs (Base62 Encoded)
-In a Base62 system, we have 62 possible characters (26 lowercase letters, 26 uppercase letters, and 10 digits). If we're using an 8-character string for our IDs, the total number of unique IDs we can generate is calculated as follows:
-
-- **Total unique IDs** = 62^8 = 218,340,105,584,896
-
-If we create 1000 new records per second, the time it would take to exhaust all possible IDs is calculated as follows:
-
-- **Total seconds per year** = 60 seconds/minute * 60 minutes/hour * 24 hours/day * 365 days/year = 31,536,000 seconds/year
-- **Years to exhaust all IDs** = Total unique IDs / (New records per second * Total seconds per year) 
-  = 218,340,105,584,896 / (1000 * 31,536,000) 
-  = approximately 6,912 years
-
-### Strategies for Scaling
+## Scaling the Url Shortener
 
 ![image](https://github.com/user-attachments/assets/f9a46c6e-a054-4b96-99a2-9c4acbe8c926)
 
@@ -58,3 +45,34 @@ If we create 1000 new records per second, the time it would take to exhaust all 
 
 - Although the ticket server could be distributed behind a load balancer but it adds a lot of operational overhead and architecture complexities. 
 - **Honest Caveat:** While Apache Zookeeper is often recommended for coordinating distributed systems and managing unique ID generation in such environments, it's beyond my current expertise therefore I didn't pursue this area. 
+
+---
+
+### Back of the envelope estimation for Sequential IDs (Base62 Encoded)
+In a Base62 system, we have 62 possible characters (26 lowercase letters, 26 uppercase letters, and 10 digits). If we're using an 7-character string for our IDs, the total number of unique IDs we can generate is calculated as follows:
+
+- **Total unique IDs** = 62^7 = 3,521,614,606,208
+
+If we create 1000 new records per second, the time it would take to exhaust all possible IDs is calculated as follows:
+
+- **Total seconds per year** = 60 seconds/minute * 60 minutes/hour * 24 hours/day * 365 days/year = 31,536,000 seconds/year
+- **Years to exhaust all IDs** = Total unique IDs / (New records per second * Total seconds per year) 
+  = 3,521,614,606,208 / (1000 * 31,536,000) 
+  = approximately 111.5 years
+
+
+| Field         | Size (bytes) | Description                                                                 |
+| ------------- | ------------ | --------------------------------------------------------------------------- |
+| url         | 100          | Let's assume an average length of 100 characters. |
+| title       | 50           | Let's assume an average length of 50 characters.                             |
+| description | 200          | Let's assume an average of 200 characters.        |
+| image       | 100          | Let's assume an average length of 100 characters. |
+| views_count | 4            | An integer in most systems is 4 bytes.                                       |
+| created_at  | 8            | A datetime in most systems is 8 bytes.                                       |
+| updated_at  | 8            | A datetime in most systems is 8 bytes.                                       |
+
+
+- Adding these up, we get a total of 470 bytes per record.
+- Now, let's say you're planning to store 1 billion (1,000,000,000) records. The total storage needed would be:
+- Total Storage = 470 bytes/record * 1,000,000,000 records = 470,000,000,000 bytes = 470 GB
+- This is a rough estimation for links table data.
