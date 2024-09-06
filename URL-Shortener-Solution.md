@@ -33,7 +33,7 @@
 ![image](https://github.com/user-attachments/assets/a14a19de-fba0-4bbc-b5bc-8c098d855e02)
 (Figure 2)
 
-In conclusion, **Sequential IDs (Base62 Encoded)** was chosen because of its simplicity and efficiency (Refer Figure 2). Despite having some limitations, these can be mitigated with appropriate workarounds. This solution was specifically selected with the intention to smoothly transition to the final implementation discussed in `Scaling the Url Shortener` section using a ticket/counter system.
+In conclusion, **Sequential IDs (Base62 Encoded)** was chosen because of its guarantee for no duplicated and collisions and efficiency for query assuming there is no caching implemented yet (Refer Figure 2). Despite having some limitations, these can be mitigated with appropriate workarounds. This solution was specifically selected with the intention to smoothly transition to the final implementation discussed in `Scaling the Url Shortener` section using a ticket/counter system.
 
 ## Scaling the Url Shortener
 
@@ -41,7 +41,7 @@ In conclusion, **Sequential IDs (Base62 Encoded)** was chosen because of its sim
 
 - **Caching**: Implement a caching layer to store the most frequently accessed URLs. This can significantly reduce the load on your database and improve response times.
 - **Load Balancing**: Use a load balancer to distribute network traffic across multiple servers. This ensures no single server bears too much demand.
-- **ID Generation**: When using sequential IDs in a distributed environment with multiple servers, it's important to ensure the ID generation system scales properly. One common approach is to use a [Ticket Server](https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/), which generates a unique primary keys for each server. The trade off for this would be that it is a Single point of failure. 
+- **ID Generation**: When using sequential IDs in a distributed environment with multiple servers, it's important to ensure the ID generation system scales properly. One common approach is to use a [Ticket Server](https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/), which generates a unique primary keys for each server. The trade off for this would be that the ticketing service would be a is a **Single point of failure**. 
 
 - Although the ticket server could be distributed behind a load balancer but it adds a lot of operational overhead and architecture complexities. 
 - **Honest Caveat:** While Apache Zookeeper is often recommended for coordinating distributed systems and managing unique ID generation in such environments, it's beyond my current expertise therefore I didn't pursue this area. 
