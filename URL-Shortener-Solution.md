@@ -37,13 +37,13 @@ In conclusion, **Sequential IDs (Base62 Encoded)** was chosen because of its gua
 
 ## Scaling the Url Shortener
 
-![image](https://github.com/user-attachments/assets/f9a46c6e-a054-4b96-99a2-9c4acbe8c926)
+![image](https://github.com/user-attachments/assets/8ae30876-d1b8-4f44-8a51-87b683066eab)
 
 - **Caching**: Implement a caching layer to store the most frequently accessed URLs. This can significantly reduce the load on your database and improve response times.
 - **Load Balancing**: Use a load balancer to distribute network traffic across multiple servers. This ensures no single server bears too much demand.
 - **ID Generation**: When using sequential IDs in a distributed environment with multiple servers, it's important to ensure the ID generation system scales properly. One common approach is to use a [Ticket Server](https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/), which generates a unique primary keys for each server. The trade off for this would be that the ticketing service would be a is a **Single point of failure**, potentially a bottleneck if requests to this service spikes. 
 
-- Although the ticket server could be distributed behind a load balancer but it adds a lot of operational overhead and architecture complexities. 
+- To achieve high availability, the ticketing service could be distributed across multiple instances behind a load balancer using a round-robin strategy. Each instance could maintain its own incremental counter (e.g., one using even numbers and another using odd numbers). While this might cause the counters to drift over time, the impact is minimal for now. However, this approach introduces significant operational overhead and architectural complexity, which may outweigh its benefits at this stage.
 - **Honest Caveat:** While Apache Zookeeper is often recommended for coordinating distributed systems and managing unique ID generation in such environments, it's beyond my current expertise therefore I didn't pursue this area. 
 
 ---
